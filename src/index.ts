@@ -342,11 +342,15 @@ export interface EntryListRequest extends BaseProjectRequest {
     page?: number;
     pageSize?: number;
     search?: string;
+    category?: string;
 }
 
 export interface EntryRequest extends BaseProjectRequest {
     id: string;
 }
+
+export type EntryCategoriesRequest = BaseProjectRequest &
+    ({ organizationId: string } | { projectId: string });
 
 export type CrudEntryResult =
     | { status: 200; body: Entry | null }
@@ -355,6 +359,11 @@ export type CrudEntryResult =
 
 export type CrudEntriesResult =
     | { status: 200; body: CrudEntry[] }
+    | { status: 401; body: UnauthorizedResponse }
+    | { status: 500; body: ServerErrorResponse };
+
+export type CrudEntryCategoriesResult =
+    | { status: 200; body: string[] }
     | { status: 401; body: UnauthorizedResponse }
     | { status: 500; body: ServerErrorResponse };
 
@@ -725,8 +734,8 @@ export type CrudUsageResult =
     | { status: 500; body: ServerErrorResponse };
 
 export interface CredentialsRequest {
+    organizationId: string;
     regenerate?: boolean;
-    organizationId?: string;
 }
 
 export interface CredentialsResponse {
@@ -739,8 +748,11 @@ export interface CredentialsResponse {
 
 export type CrudCredentialsResult =
     | { status: 200; body: CredentialsResponse }
+    | { status: 400; body: ErrorResponse }
     | { status: 401; body: ErrorResponse }
-    | { status: 500; body: ServerErrorResponse };
+    | { status: 403; body: ErrorResponse }
+    | { status: 500; body: ErrorResponse | ServerErrorResponse }
+    | { status: 503; body: ErrorResponse };
 
 export interface ChatCompletionsMessageInput {
     [key: string]: unknown;
@@ -813,6 +825,11 @@ export const NXTL_ENDPOINTS = {
     },
     crudEntry: { method: "GET", path: "/crud/entry", auth: "apiKey" },
     crudEntries: { method: "GET", path: "/crud/entries", auth: "apiKey" },
+    crudEntryCategories: {
+        method: "GET",
+        path: "/crud/entryCategories",
+        auth: "apiKey",
+    },
     crudEvals: { method: "GET", path: "/crud/evals", auth: "apiKey" },
     crudAssessments: {
         method: "GET",
@@ -971,6 +988,10 @@ export interface NxtlApiContracts {
     >;
     crudEntry: EndpointContract<EntryRequest, CrudEntryResult>;
     crudEntries: EndpointContract<EntryListRequest, CrudEntriesResult>;
+    crudEntryCategories: EndpointContract<
+        EntryCategoriesRequest,
+        CrudEntryCategoriesResult
+    >;
     crudEvals: EndpointContract<EvalsRequest, CrudEvalsResult>;
     crudAssessments: EndpointContract<
         AssessmentsRequest,

@@ -59,10 +59,11 @@ The release workflow uses Node.js 20 and npm. Run the checks and build a consume
 npm ci
 npm run typecheck
 npm test
+npm run test:package
 npm pack
 ```
 
-The tests rebuild the package and compile examples against its public entry point. Packing rebuilds the JavaScript and declarations and produces an installable archive. Verify affected consumers against that archive before releasing dependent changes. A published GitHub release starts the [npm publishing workflow](./.github/workflows/publish.yml).
+The pull request checks compile the contract examples and install the packed archive in a temporary ESM consumer. That consumer compiles the same examples against the shipped declarations and loads the endpoint registry in Node.js. Verify affected consumers against the archive before releasing dependent changes. A published GitHub release starts the [npm publishing workflow](./.github/workflows/publish.yml).
 
 - Update a route's request, result union, contract mapping, and registry entry together in the [API contracts](./src/index.ts).
 - Use the [management contracts](./src/management.ts) for raw management payloads and the [admin contracts](./src/admin.ts) for normalized application-facing shapes.
