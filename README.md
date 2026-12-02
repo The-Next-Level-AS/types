@@ -1,93 +1,77 @@
-# nxtl-types
+# NXTL TypeScript Contracts
 
-The shared TypeScript source for NXTL API request/response contracts and domain
-models used by the admin applications and plugins.
+Use `@nxtl/nxtl-types` to type-check requests, responses, and domain models shared by NXTL applications and integrations. The package also exports `NXTL_ENDPOINTS`, a runtime lookup for an endpoint's HTTP method, path, and authentication scheme.
 
-## Install
+## Get started
 
-```bash
+Install the package in the TypeScript project that will consume the contracts.
+
+```sh
 npm install @nxtl/nxtl-types
 ```
 
-## Build
+Look up the route for starting a conversation episode.
 
-```bash
-npm run build
+```sh
+node --input-type=module -e 'import { NXTL_ENDPOINTS } from "@nxtl/nxtl-types"; const route = NXTL_ENDPOINTS.episode; console.log(route.method, route.path, route.auth)'
 ```
 
-## Usage
+The output is `POST /episode apiKey`. This lookup runs locally. In a TypeScript integration, use the same endpoint name for the request and the possible results.
 
 ```ts
-import type {
-  ConversationRequest,
-  ConversationResult,
-  RequestOf,
-  ResultOf,
-} from "@nxtl/nxtl-types";
+import type { RequestOf, ResultOf } from "@nxtl/nxtl-types";
 
-const request: ConversationRequest = {
-  projectId: "abc12345",
-  history: "USER: Hi",
-  episode: "ep-1",
-  message: "Hello",
-  entryIds: ["entry-1"],
-};
+const request: RequestOf<"episode"> = { projectId: "your-project-id" };
 
-type TransformRequest = RequestOf<"transformation">;
-type TransformResult = ResultOf<"transformation">;
+function readEpisode(result: ResultOf<"episode">): string | undefined {
+  if (result.status === 200) return result.body.episode;
+}
 ```
 
-Initialize a conversation with authenticated `POST /episode`
-(`RequestOf<"episode">` / `ResultOf<"episode">`) and reuse its returned `episode`
-for suggestions, conversation and transformation calls. Do not generate IDs
-from the visitor's clock. If an ID is omitted, suggestions and transformations
-return the allocated ID in their response body, including cache hits;
-conversation streams return it in `X-Episode-ID`.
+Send the request through your authenticated API client and reuse the server-issued ID for suggestions, conversation, and transformation requests. If you omit the ID, suggestions and transformations return the allocated ID in the response body, including on cache hits. For a conversation stream, read the `X-Episode-ID` response header.
 
-## Contract ownership
+## How it works
 
-Define NXTL wire contracts and shared domain models here, then import them with
-`import type` in consuming repositories. Existing public plugin modules may
-re-export these types for compatibility. Keep component props, framework
-adapters, inferred validation types, and application state in their own packages.
+```mermaid
+flowchart TD
+    core["NXTL Core endpoint behavior"] --> wire["Wire contracts and endpoint registry"]
+    models["Management, admin and plugin models"] --> exports["Package root exports"]
+    wire --> exports
+    exports --> types["TypeScript declarations"]
+    exports --> registry["Runtime route metadata"]
+    types --> packageBuild["Built npm package"]
+    registry --> packageBuild
+    exports --> tests["Compile-time contract tests"]
+    tests -->|verified on release| publish["Publish to npm"]
+    packageBuild --> publish
+    publish --> callers["Applications, plugins and API clients"]
+```
 
-The Python backend remains the authority for endpoint behavior. When it changes,
-update the corresponding request, response, result union, and `NXTL_ENDPOINTS`
-entry together. Consumer-specific normalized models must be named separately
-from raw API responses.
+Core defines endpoint behavior. The package describes that behavior for TypeScript consumers. `RequestOf<K>` selects the request and `ResultOf<K>` selects a union whose `status` identifies the result shape. Use `import type` for declarations and a value import for `NXTL_ENDPOINTS`. Consumers supply transport and runtime validation.
 
-## Core user journeys (0.2.0)
+The journey catalog uses `name` for the stable ID and `title` for the display label. A persona has a null parent and carries the tone of voice. A child points to its persona, describes the user need, and inherits the tone. The childless `uj0` fallback uses the description `placeholder`. Upsert requires complete records and preserves records omitted from the batch. In a patch, an omitted field preserves its value and explicit `null` clears a nullable field. Plugin adapters normalize legacy `toneofvoice` and `projectid` inputs before syncing.
 
-Journey CRUD contracts now represent the Core catalog. Every record contains
-`name` (the stable journey ID), `title`, `parent`, `description`, and
-`toneOfVoice`. The request's `organizationId`/`projectId` supplies tenant scope.
-Persona roots have `parent: null`, `description: null`, and their stored tone.
-Children have a persona ID in `parent`, their exact user need in `description`,
-and `toneOfVoice: null` to inherit the persona's tone. The childless `uj0`
-fallback keeps `description: "placeholder"`.
+## Work on this repository
 
-`UserJourneyInput` requires a complete record for upsert. PATCH fields are
-optional; explicit `null` clears a nullable field, while omission preserves it.
-The backend validates the resulting catalog, including root-only parents and
-nonempty child needs. Omitted records in a batch upsert are not deleted.
-`userNeeds` and `businessGoals` are no longer catalog fields. Runtime and
-historical evaluation payloads may retain their separately adapted shapes.
+The release workflow uses Node.js 20 and npm. Run the checks and build a consumer archive from the repository root.
 
-Plugin journey and bridge types share the same catalog fields; CMS `_key` and
-optional bridge metadata are adapter-only. Legacy lowercase `toneofvoice` and
-`projectid` are deprecated input aliases and must be normalized before syncing.
-
-## Verify and release
-
-```bash
+```sh
 npm ci
 npm run typecheck
 npm test
 npm pack
 ```
 
-Packing rebuilds declarations and JavaScript so the artifact includes every
-exported module. Publish the shared package before installing consumer changes
-that require the new version. Validate consumers against the same packed artifact
-before release; keep repository manifests on the published package name instead
-of machine-specific paths.
+The tests rebuild the package and compile examples against its public entry point. Packing rebuilds the JavaScript and declarations and produces an installable archive. Verify affected consumers against that archive before releasing dependent changes. A published GitHub release starts the [npm publishing workflow](./.github/workflows/publish.yml).
+
+- Update a route's request, result union, contract mapping, and registry entry together in the [API contracts](./src/index.ts).
+- Use the [management contracts](./src/management.ts) for raw management payloads and the [admin contracts](./src/admin.ts) for normalized application-facing shapes.
+- Maintain shared CMS and bridge models in the [plugin contracts](./src/plugins.ts). Keep component props, runtime schemas, and local application state in their consuming packages.
+
+## Where to go next
+
+- Look up accepted fields, error results, and stream frames in the [public contract definitions](./src/index.ts).
+- Explore the platform's API documentation. [NXTL API](https://docs.nxtl.ai/api/)
+- See working examples of episode initialization, journey updates, and invalid inputs in the [contract tests](./tests/contracts.test.ts).
+- Review the earlier package split and legacy plugin compatibility in the [0.1.12 migration notes](./MIGRATION.md).
+- Find published versions on [npm](https://www.npmjs.com/package/@nxtl/nxtl-types). The [package manifest](./package.json) declares the MIT license.
