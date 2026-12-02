@@ -1,6 +1,6 @@
 {
   "name": "@nxtl/nxtl-types",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "TypeScript contracts for all NXTL API endpoints.",
   "type": "module",
   "main": "dist/index.js",
@@ -26,7 +26,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/The-Next-Level-AS/nxtl-types.git"
+    "url": "git+https://github.com/The-Next-Level-AS/types.git"
   },
   "license": "MIT",
   "publishConfig": {
