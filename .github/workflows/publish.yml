@@ -22,7 +22,9 @@ jobs:
         run: npm ci
 
       - name: Verify contracts and package exports
-        run: npm test
+        run: |
+          npm test
+          npm run test:package
 
       - name: Publish to npm
         run: npm publish --provenance

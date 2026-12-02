@@ -42,6 +42,38 @@ const retrieval = {
     episode: conversation.episode,
 } satisfies RequestOf<"crudRetrieveEntries">;
 
+const filteredEntries = {
+    organizationId: "organization",
+    category: "support",
+} satisfies RequestOf<"crudEntries">;
+
+const categoryRequests = [
+    { organizationId: "organization" },
+    { projectId: "project" },
+] satisfies RequestOf<"crudEntryCategories">[];
+// @ts-expect-error Listing categories requires an organization or project ID.
+const unscopedCategories = {} satisfies RequestOf<"crudEntryCategories">;
+const categoryResult = {
+    status: 200,
+    body: ["sales", "support"],
+} satisfies ResultOf<"crudEntryCategories">;
+
+const credentialsRequest = {
+    organizationId: "organization",
+    regenerate: true,
+} satisfies RequestOf<"crudCredentials">;
+
+// @ts-expect-error Credential lookup and rotation require an organization ID.
+const unscopedCredentials = {} satisfies RequestOf<"crudCredentials">;
+
+const credentialErrors = [
+    { status: 400, body: { error: "A nonempty organizationId is required" } },
+    { status: 403, body: { error: "Organization credential access denied" } },
+    { status: 500, body: { error: "Unable to allocate a unique project ID" } },
+    { status: 500, body: "Internal Server Error" },
+    { status: 503, body: { error: "Organization authorization is unavailable" } },
+] satisfies ResultOf<"crudCredentials">[];
+
 const suggestions = {
     episode: episodeResult.body.episode,
     suggestions: ["What are your opening hours?"],
@@ -248,6 +280,13 @@ void [
     episodeRequest,
     episodeResult,
     retrieval,
+    filteredEntries,
+    categoryRequests,
+    unscopedCategories,
+    categoryResult,
+    credentialsRequest,
+    unscopedCredentials,
+    credentialErrors,
     invalidArtifactQuery,
     invalidSync,
     suggestionResult,
