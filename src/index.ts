@@ -376,7 +376,6 @@ export type EvalIndex =
     | "dialogue"
     | "alignment"
     | "personalization"
-    | "implementation"
     | "operational"
     | "lene";
 

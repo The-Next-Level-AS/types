@@ -370,7 +370,7 @@ export type CrudEntryCategoriesResult = {
     status: 500;
     body: ServerErrorResponse;
 };
-export type EvalIndex = "dialogue" | "alignment" | "personalization" | "implementation" | "operational" | "lene";
+export type EvalIndex = "dialogue" | "alignment" | "personalization" | "operational" | "lene";
 export interface EvalsRequest extends BaseProjectRequest {
     globalId?: string;
     index: EvalIndex;
