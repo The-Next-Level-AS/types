@@ -16,7 +16,12 @@ import type {
     FallbackResponseRequest,
     PatchAssessmentRequest,
 } from "./management.js";
-export type AuthScheme = "apiKey" | "bearer" | "none";
+export type AuthScheme =
+    | "apiKey"
+    | "apiKey+episodeEvalKey"
+    | "sessionCookie"
+    | "bearer"
+    | "none";
 
 export type ServerErrorResponse = string;
 
@@ -405,6 +410,45 @@ export type CrudEvalsResult =
     | { status: 400; body: ErrorResponse }
     | { status: 401; body: UnauthorizedResponse }
     | { status: 500; body: ServerErrorResponse };
+
+export type EpisodeEvalState =
+    | "active"
+    | "cooling"
+    | "eligible"
+    | "queued"
+    | "running"
+    | "cleaning"
+    | "complete"
+    | "failed"
+    | "unavailable";
+
+export interface EpisodeEvalStatus {
+    state: EpisodeEvalState;
+    /** UTC timestamp before which a new run is not eligible. */
+    eligibleAt: string | null;
+    completed: number;
+    total: number;
+    message: string | null;
+}
+
+export interface EpisodeEvalRequest extends BaseProjectRequest {
+    episodeId: string;
+    dataSource: DataSource;
+}
+
+export type CrudEpisodeEvalStatusResult =
+    | { status: 200; body: EpisodeEvalStatus }
+    | { status: 401; body: UnauthorizedResponse }
+    | { status: 404; body: ErrorResponse }
+    | { status: 503; body: ErrorResponse };
+
+export type CrudEpisodeEvalStartResult =
+    | { status: 200; body: EpisodeEvalStatus }
+    | { status: 400; body: ErrorResponse }
+    | { status: 401; body: UnauthorizedResponse }
+    | { status: 403; body: ErrorResponse }
+    | { status: 404; body: ErrorResponse }
+    | { status: 503; body: ErrorResponse };
 
 export interface CitationsRequest extends BaseProjectRequest {
     entryId: string;
@@ -831,6 +875,16 @@ export const NXTL_ENDPOINTS = {
         auth: "apiKey",
     },
     crudEvals: { method: "GET", path: "/crud/evals", auth: "apiKey" },
+    crudEpisodeEvals: {
+        method: "GET",
+        path: "/crud/episodeEvals",
+        auth: "apiKey",
+    },
+    crudEpisodeEvalsStart: {
+        method: "POST",
+        path: "/crud/episodeEvals",
+        auth: "apiKey+episodeEvalKey",
+    },
     crudAssessments: {
         method: "GET",
         path: "/crud/assessments",
@@ -938,7 +992,7 @@ export const NXTL_ENDPOINTS = {
     crudCredentials: {
         method: "POST",
         path: "/crud/credentials",
-        auth: "bearer",
+        auth: "sessionCookie",
     },
     proxyChatCompletions: {
         method: "POST",
@@ -993,6 +1047,14 @@ export interface NxtlApiContracts {
         CrudEntryCategoriesResult
     >;
     crudEvals: EndpointContract<EvalsRequest, CrudEvalsResult>;
+    crudEpisodeEvals: EndpointContract<
+        EpisodeEvalRequest,
+        CrudEpisodeEvalStatusResult
+    >;
+    crudEpisodeEvalsStart: EndpointContract<
+        EpisodeEvalRequest,
+        CrudEpisodeEvalStartResult
+    >;
     crudAssessments: EndpointContract<
         AssessmentsRequest,
         CrudAssessmentsResult

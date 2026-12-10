@@ -21,7 +21,7 @@ The output is `POST /episode apiKey`. This lookup runs locally. In a TypeScript 
 ```ts
 import type { RequestOf, ResultOf } from "@nxtl/nxtl-types";
 
-const request: RequestOf<"episode"> = { projectId: "your-project-id" };
+const request: RequestOf<"episode"> = { organizationId: "your-organization-id" };
 
 function readEpisode(result: ResultOf<"episode">): string | undefined {
   if (result.status === 200) return result.body.episode;
@@ -41,7 +41,7 @@ flowchart TD
     exports --> registry["Runtime route metadata"]
     types --> packageBuild["Built npm package"]
     registry --> packageBuild
-    exports --> tests["Compile-time contract tests"]
+    packageBuild --> tests["Compile-time contract tests"]
     tests -->|verified on release| publish["Publish to npm"]
     packageBuild --> publish
     publish --> callers["Applications, plugins and API clients"]
@@ -49,7 +49,9 @@ flowchart TD
 
 Core defines endpoint behavior. The package describes that behavior for TypeScript consumers. `RequestOf<K>` selects the request and `ResultOf<K>` selects a union whose `status` identifies the result shape. Use `import type` for declarations and a value import for `NXTL_ENDPOINTS`. Consumers supply transport and runtime validation.
 
-The journey catalog uses `name` for the stable ID and `title` for the display label. A persona has a null parent and carries the tone of voice. A child points to its persona, describes the user need, and inherits the tone. The childless `uj0` fallback uses the description `placeholder`. Upsert requires complete records and preserves records omitted from the batch. In a patch, an omitted field preserves its value and explicit `null` clears a nullable field. Plugin adapters normalize legacy `toneofvoice` and `projectid` inputs before syncing.
+Episode evaluation status is available through `crudEpisodeEvals`. Starting an evaluation uses `crudEpisodeEvalsStart`, which also requires the Studio server’s `X-Episode-Eval-Key` header; its registry auth value is `apiKey+episodeEvalKey`. Credential creation and rotation use the signed Studio session cookie string in the `Authorization` header, exposed as `sessionCookie`.
+
+The journey catalog uses `name` for the stable ID and `title` for the display label. A persona has a null parent and carries the tone of voice. A child points to its persona, describes the user need, and inherits the tone. The childless `uj0` fallback uses the description `placeholder`. Upsert requires complete records and preserves records omitted from the batch. In a patch, an omitted field preserves its value and explicit `null` clears a nullable field. Plugin adapters must normalize legacy `toneofvoice` and `projectid` inputs before syncing; this package declares the aliases but does not implement the adapter.
 
 ## Work on this repository
 

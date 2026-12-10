@@ -124,6 +124,39 @@ const invalidTransformation: TransformationResponse = {
 };
 
 const endpointNames: Record<EndpointName, unknown> = NXTL_ENDPOINTS;
+
+const episodeEvalRequest = {
+    organizationId: "organization",
+    episodeId: "episode",
+    dataSource: "real",
+} satisfies RequestOf<"crudEpisodeEvals">;
+
+const episodeEvalStartRequest = {
+    ...episodeEvalRequest,
+} satisfies RequestOf<"crudEpisodeEvalsStart">;
+
+const episodeEvalStatus = {
+    status: 200,
+    body: {
+        state: "eligible",
+        eligibleAt: null,
+        completed: 0,
+        total: 0,
+        message: null,
+    },
+} satisfies ResultOf<"crudEpisodeEvals">;
+
+const episodeEvalStartResult = {
+    status: 403,
+    body: { error: "Forbidden" },
+} satisfies ResultOf<"crudEpisodeEvalsStart">;
+
+const invalidEpisodeEvalSource: RequestOf<"crudEpisodeEvalsStart"> = {
+    ...episodeEvalStartRequest,
+    // @ts-expect-error Episode evaluations accept only real or simulated sources.
+    dataSource: "test",
+};
+
 const assessment = {
     episodeId: "episode",
     createdAt: null,

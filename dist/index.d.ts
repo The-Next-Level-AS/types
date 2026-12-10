@@ -3,7 +3,7 @@ export type * from "./plugins.js";
 export type * from "./admin.js";
 export type * from "./management.js";
 import type { AssessmentRequest, AssessmentsRequest, CrudAssessmentPatchResult, CrudAssessmentResult, CrudAssessmentsResult, CrudDomainModelGetResult, CrudDomainModelResult, CrudFallbackResponseGetResult, CrudFallbackResponseResult, DomainModelRequest, FallbackResponseRequest, PatchAssessmentRequest } from "./management.js";
-export type AuthScheme = "apiKey" | "bearer" | "none";
+export type AuthScheme = "apiKey" | "apiKey+episodeEvalKey" | "sessionCookie" | "bearer" | "none";
 export type ServerErrorResponse = string;
 export interface UnauthorizedResponse {
     error: string;
@@ -404,6 +404,51 @@ export type CrudEvalsResult = {
 } | {
     status: 500;
     body: ServerErrorResponse;
+};
+export type EpisodeEvalState = "active" | "cooling" | "eligible" | "queued" | "running" | "cleaning" | "complete" | "failed" | "unavailable";
+export interface EpisodeEvalStatus {
+    state: EpisodeEvalState;
+    /** UTC timestamp before which a new run is not eligible. */
+    eligibleAt: string | null;
+    completed: number;
+    total: number;
+    message: string | null;
+}
+export interface EpisodeEvalRequest extends BaseProjectRequest {
+    episodeId: string;
+    dataSource: DataSource;
+}
+export type CrudEpisodeEvalStatusResult = {
+    status: 200;
+    body: EpisodeEvalStatus;
+} | {
+    status: 401;
+    body: UnauthorizedResponse;
+} | {
+    status: 404;
+    body: ErrorResponse;
+} | {
+    status: 503;
+    body: ErrorResponse;
+};
+export type CrudEpisodeEvalStartResult = {
+    status: 200;
+    body: EpisodeEvalStatus;
+} | {
+    status: 400;
+    body: ErrorResponse;
+} | {
+    status: 401;
+    body: UnauthorizedResponse;
+} | {
+    status: 403;
+    body: ErrorResponse;
+} | {
+    status: 404;
+    body: ErrorResponse;
+} | {
+    status: 503;
+    body: ErrorResponse;
 };
 export interface CitationsRequest extends BaseProjectRequest {
     entryId: string;
@@ -960,6 +1005,16 @@ export declare const NXTL_ENDPOINTS: {
         readonly path: "/crud/evals";
         readonly auth: "apiKey";
     };
+    readonly crudEpisodeEvals: {
+        readonly method: "GET";
+        readonly path: "/crud/episodeEvals";
+        readonly auth: "apiKey";
+    };
+    readonly crudEpisodeEvalsStart: {
+        readonly method: "POST";
+        readonly path: "/crud/episodeEvals";
+        readonly auth: "apiKey+episodeEvalKey";
+    };
     readonly crudAssessments: {
         readonly method: "GET";
         readonly path: "/crud/assessments";
@@ -1103,7 +1158,7 @@ export declare const NXTL_ENDPOINTS: {
     readonly crudCredentials: {
         readonly method: "POST";
         readonly path: "/crud/credentials";
-        readonly auth: "bearer";
+        readonly auth: "sessionCookie";
     };
     readonly proxyChatCompletions: {
         readonly method: "POST";
@@ -1131,6 +1186,8 @@ export interface NxtlApiContracts {
     crudEntries: EndpointContract<EntryListRequest, CrudEntriesResult>;
     crudEntryCategories: EndpointContract<EntryCategoriesRequest, CrudEntryCategoriesResult>;
     crudEvals: EndpointContract<EvalsRequest, CrudEvalsResult>;
+    crudEpisodeEvals: EndpointContract<EpisodeEvalRequest, CrudEpisodeEvalStatusResult>;
+    crudEpisodeEvalsStart: EndpointContract<EpisodeEvalRequest, CrudEpisodeEvalStartResult>;
     crudAssessments: EndpointContract<AssessmentsRequest, CrudAssessmentsResult>;
     crudAssessment: EndpointContract<AssessmentRequest, CrudAssessmentResult>;
     crudAssessmentPatch: EndpointContract<PatchAssessmentRequest, CrudAssessmentPatchResult>;

@@ -6,3 +6,21 @@ assert.deepEqual(NXTL_ENDPOINTS.crudEntryCategories, {
     path: "/crud/entryCategories",
     auth: "apiKey",
 });
+
+assert.deepEqual(NXTL_ENDPOINTS.crudEpisodeEvals, {
+    method: "GET",
+    path: "/crud/episodeEvals",
+    auth: "apiKey",
+});
+
+assert.deepEqual(NXTL_ENDPOINTS.crudEpisodeEvalsStart, {
+    method: "POST",
+    path: "/crud/episodeEvals",
+    auth: "apiKey+episodeEvalKey",
+});
+
+assert.deepEqual(NXTL_ENDPOINTS.crudCredentials, {
+    method: "POST",
+    path: "/crud/credentials",
+    auth: "sessionCookie",
+});

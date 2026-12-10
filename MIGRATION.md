@@ -1,5 +1,8 @@
 # Shared contracts migration — 0.1.12
 
+> Historical note: version `0.1.12` was published to npm on 2026-09-09. The
+> release-order instructions below are retained for context.
+
 NXTL API and domain contracts now live in this package. The `admin`, `admin2`,
 and `plugins` repositories import them; their former public type modules retain
 compatibility re-exports. Component props, framework adapters, runtime schemas,
