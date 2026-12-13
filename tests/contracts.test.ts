@@ -106,6 +106,21 @@ const cachedTransformation = {
     },
 } satisfies TransformationResponse;
 
+const guideRequest = {
+    projectId: "project",
+    structure: "/guide",
+    userJourney: "support",
+    entryIds: ["1"],
+    evd: "v1.0852ac1773d1905300cb886d",
+    language: "English",
+} satisfies RequestOf<"transformation">;
+
+const journeyContext: TransformationResponse["personalization_context"]["context"] = {
+    general: "support",
+    // @ts-expect-error Clicked messages are no longer part of the page context.
+    specific: "My previous selection",
+};
+
 const invalidArtifactQuery = {
     status: 400,
     body: { error: "Invalid date range" },
@@ -353,6 +368,8 @@ void [
     suggestionResult,
     invalidConversation,
     invalidTransformation,
+    guideRequest,
+    journeyContext,
     endpointNames,
     normalizedAssessment,
     domainModel,

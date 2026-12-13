@@ -251,10 +251,14 @@ export type RerankingResult =
 
 export interface TransformationRequest extends BaseProjectRequest {
     structure: string;
+    /** Journey ID from the handoff URL. */
     userJourney: string;
     language: string;
     entryIds?: string[];
+    /** Opaque source selector from the handoff URL. Forward unchanged when present. */
+    evd?: string;
     episode?: string;
+    /** @deprecated Page generation ignores conversation history. */
     history?: string;
     dataSource?: DataSource;
 }
@@ -266,7 +270,6 @@ export interface RewrittenContentItem {
 
 export interface PersonalizationContextValue {
     general: string;
-    specific?: string;
 }
 
 export interface PersonalizationContext {
