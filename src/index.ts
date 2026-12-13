@@ -130,6 +130,8 @@ export type EpisodeResult =
 
 export interface ConversationRequest extends BaseProjectRequest {
     history: string;
+    /** Opt in to progress frames before the MESSAGE or HANDOFF frame. */
+    progress?: boolean;
     /** Reuse a server-issued episode; an omitted ID is returned in X-Episode-ID. */
     episode?: string;
     message: string;
@@ -149,6 +151,20 @@ export interface ConversationSuccessHeaders {
     Connection: string;
     "X-Episode-ID": string;
 }
+
+export type ConversationProgressFrame =
+    | {
+          type: "progress";
+          stage: "reading" | "searching" | "replying";
+          raw: string;
+      }
+    | {
+          type: "progress";
+          stage: "reviewing" | "personalizing";
+          /** Distinct results under review, or sources selected for the personalized page. */
+          count: number;
+          raw: string;
+      };
 
 export type ConversationControlTag = "MESSAGE" | "HANDOFF";
 
@@ -171,6 +187,7 @@ export interface ConversationDoneFrame {
 }
 
 export type ConversationFrame =
+    | ConversationProgressFrame
     | ConversationControlFrame
     | ConversationTokenFrame
     | ConversationDoneFrame;

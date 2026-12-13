@@ -1,5 +1,6 @@
 import { NXTL_ENDPOINTS } from "@nxtl/nxtl-types";
 import type {
+    ConversationFrame,
     ConversationRequest,
     AssessmentItem,
     CrudArtifactsResult,
@@ -35,6 +36,15 @@ const conversation = {
     pattern: "support",
     dataSource: "simulated",
 } satisfies ConversationRequest;
+
+const withProgress = { ...conversation, progress: true } satisfies RequestOf<"conversation">;
+const progressFrames = [
+    { type: "progress", stage: "reading", raw: "[PROGRESS;reading]" },
+    { type: "progress", stage: "reviewing", count: 3, raw: "[PROGRESS;reviewing;3]" },
+    { type: "progress", stage: "personalizing", count: 2, raw: "[PROGRESS;personalizing;2]" },
+    // @ts-expect-error Reviewing requires the number of results under consideration.
+    { type: "progress", stage: "reviewing", raw: "[PROGRESS;reviewing]" },
+] satisfies ConversationFrame[];
 
 const retrieval = {
     query: ["opening hours"],
@@ -328,6 +338,8 @@ const untitledJourney: UserJourneyRecord = {
 void [
     episodeRequest,
     episodeResult,
+    withProgress,
+    progressFrames,
     retrieval,
     filteredEntries,
     categoryRequests,
