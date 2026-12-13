@@ -49,6 +49,8 @@ flowchart TD
 
 Core defines endpoint behavior. The package describes that behavior for TypeScript consumers. `RequestOf<K>` selects the request and `ResultOf<K>` selects a union whose `status` identifies the result shape. Use `import type` for declarations and a value import for `NXTL_ENDPOINTS`. Consumers supply transport and runtime validation.
 
+For evaluation charts, `crudEvals` accepts an aggregate index or an individual metric in `index`. Supply `organizationId` or `projectId` and both `startDate` and `endDate`. Set `sparse` to `true` to omit null scores while keeping zeros. Match the real and simulated series by date. Their lengths can differ, and `range.points` counts every calendar day in the range.
+
 Episode evaluation status is available through `crudEpisodeEvals`. Starting an evaluation uses `crudEpisodeEvalsStart`, which also requires the Studio server’s `X-Episode-Eval-Key` header; its registry auth value is `apiKey+episodeEvalKey`. Credential creation and rotation use the signed Studio session cookie string in the `Authorization` header, exposed as `sessionCookie`.
 
 The journey catalog uses `name` for the stable ID and `title` for the display label. A persona has a null parent and carries the tone of voice. A child points to its persona, describes the user need, and inherits the tone. The childless `uj0` fallback uses the description `placeholder`. Upsert requires complete records and preserves records omitted from the batch. In a patch, an omitted field preserves its value and explicit `null` clears a nullable field. Plugin adapters must normalize legacy `toneofvoice` and `projectid` inputs before syncing; this package declares the aliases but does not implement the adapter.

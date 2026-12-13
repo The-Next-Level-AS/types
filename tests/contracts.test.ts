@@ -125,6 +125,22 @@ const invalidTransformation: TransformationResponse = {
 
 const endpointNames: Record<EndpointName, unknown> = NXTL_ENDPOINTS;
 
+const evalDates = { startDate: "2026-12-01", endDate: "2026-12-13" };
+const evalRequests = [
+    { organizationId: "organization", ...evalDates, index: "lene" },
+    { projectId: "project", ...evalDates, index: "dialogue_latency", sparse: true },
+    { organizationId: "organization", ...evalDates, index: "personalization_composition" },
+] satisfies RequestOf<"crudEvals">[];
+const evalQuery = { organizationId: "organization", index: "dialogue" } as const;
+// @ts-expect-error Evaluation queries require a start date.
+const missingStart = { ...evalQuery, endDate: evalDates.endDate } satisfies RequestOf<"crudEvals">;
+// @ts-expect-error Global evaluation scope is unsupported.
+const globalEval = { ...evalQuery, ...evalDates, globalId: "global" } satisfies RequestOf<"crudEvals">;
+// @ts-expect-error Only current index and metric names are valid.
+const invalidMetric = { ...evalQuery, ...evalDates, index: "implementation" } satisfies RequestOf<"crudEvals">;
+// @ts-expect-error An evaluation needs an organization or project ID.
+const unscopedEval = { ...evalDates, index: "lene" } satisfies RequestOf<"crudEvals">;
+
 const episodeEvalRequest = {
     organizationId: "organization",
     episodeId: "episode",
