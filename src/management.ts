@@ -1,5 +1,6 @@
 import type {
     BaseProjectRequest,
+    ConversationFailure,
     DataSource,
     ErrorResponse,
     EvalIndex,
@@ -79,6 +80,13 @@ export interface AssessmentItem {
     ready: boolean;
     reconciled: boolean;
     status: AssessmentStatus;
+    /** Most recent failed widget attempt. Absence does not confirm delivery. */
+    deliveryFailure?: {
+        failure: ConversationFailure;
+        turn: number;
+        failedAt: string;
+        latestAttempt: boolean;
+    };
     reason: string;
     reasoning: string | null;
     readinessInferenceId: string | null;

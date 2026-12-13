@@ -101,6 +101,8 @@ export type EpisodeResult = {
 };
 export interface ConversationRequest extends BaseProjectRequest {
     history: string;
+    /** Supply a fresh UUID for every attempt to enable failure reporting. */
+    requestId?: string;
     /** Opt in to progress frames before the MESSAGE or HANDOFF frame. */
     progress?: boolean;
     /** Reuse a server-issued episode; an omitted ID is returned in X-Episode-ID. */
@@ -115,6 +117,26 @@ export interface ConversationRequest extends BaseProjectRequest {
     pattern?: string;
 }
 export type ConversationStream = string;
+export type ConversationFailure = "network" | "http" | "incomplete";
+export interface ConversationFailureRequest extends BaseProjectRequest {
+    episode: string;
+    requestId: string;
+    dataSource?: DataSource;
+    failure: ConversationFailure;
+}
+export type ConversationFailureResult = {
+    status: 200;
+    body: MessageResponse;
+} | {
+    status: 400;
+    body: ErrorResponse;
+} | {
+    status: 401;
+    body: UnauthorizedResponse;
+} | {
+    status: 500;
+    body: ServerErrorResponse;
+};
 export interface ConversationSuccessHeaders {
     "Cache-Control": string;
     Connection: string;
@@ -965,6 +987,11 @@ export declare const NXTL_ENDPOINTS: {
         readonly path: "/conversation";
         readonly auth: "apiKey";
     };
+    readonly conversationFailure: {
+        readonly method: "POST";
+        readonly path: "/conversationFailure";
+        readonly auth: "apiKey";
+    };
     readonly suggestions: {
         readonly method: "POST";
         readonly path: "/suggestions";
@@ -1194,6 +1221,7 @@ export interface EndpointContract<Request, Result> {
 export interface NxtlApiContracts {
     episode: EndpointContract<EpisodeRequest, EpisodeResult>;
     conversation: EndpointContract<ConversationRequest, ConversationResult>;
+    conversationFailure: EndpointContract<ConversationFailureRequest, ConversationFailureResult>;
     suggestions: EndpointContract<SuggestionsRequest, SuggestionsResult>;
     /** @deprecated Legacy plugin endpoint; absent from the current backend. */
     reranking: EndpointContract<RerankingRequest, RerankingResult>;

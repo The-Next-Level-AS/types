@@ -37,7 +37,20 @@ const conversation = {
     dataSource: "simulated",
 } satisfies ConversationRequest;
 
-const withProgress = { ...conversation, progress: true } satisfies RequestOf<"conversation">;
+const withProgress = {
+    ...conversation, progress: true, requestId: "180a712c-e0fc-4564-bffe-8718a87f05ad",
+} satisfies RequestOf<"conversation">;
+const failedAttempt = {
+    projectId: conversation.projectId,
+    episode: episodeResult.body.episode,
+    requestId: withProgress.requestId,
+    failure: "incomplete",
+} satisfies RequestOf<"conversationFailure">;
+const reportedFailure = {
+    failure: failedAttempt.failure, turn: 2, failedAt: "2026-12-13T23:16:43Z", latestAttempt: false,
+} satisfies NonNullable<IntentResolutionAssessmentFeedItem["deliveryFailure"]>;
+// @ts-expect-error Client errors must be categories, never free-form exception details.
+const invalidFailure: RequestOf<"conversationFailure"> = { ...failedAttempt, failure: "exception details" };
 const progressFrames = [
     { type: "progress", stage: "reading", raw: "[PROGRESS;reading]" },
     { type: "progress", stage: "reviewing", count: 3, raw: "[PROGRESS;reviewing;3]" },
@@ -354,6 +367,8 @@ void [
     episodeRequest,
     episodeResult,
     withProgress,
+    reportedFailure,
+    invalidFailure,
     progressFrames,
     retrieval,
     filteredEntries,
