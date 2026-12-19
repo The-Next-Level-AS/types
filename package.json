@@ -1,6 +1,6 @@
 {
   "name": "@nxtl/nxtl-types",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "TypeScript contracts for all NXTL API endpoints.",
   "type": "module",
   "main": "dist/index.js",
