@@ -168,6 +168,7 @@ const evalRequests = [
     { organizationId: "organization", ...evalDates, index: "lene" },
     { projectId: "project", ...evalDates, index: "dialogue_latency", sparse: true },
     { organizationId: "organization", ...evalDates, index: "personalization_composition" },
+    { organizationId: "organization", ...evalDates, index: "intent_resolution_rate", sparse: true },
 ] satisfies RequestOf<"crudEvals">[];
 const evalQuery = { organizationId: "organization", index: "dialogue" } as const;
 // @ts-expect-error Evaluation queries require a start date.

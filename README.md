@@ -51,6 +51,8 @@ Core defines endpoint behavior. The package describes that behavior for TypeScri
 
 For evaluation charts, `crudEvals` accepts an aggregate index or an individual metric in `index`. Supply `organizationId` or `projectId` and both `startDate` and `endDate`. Set `sparse` to `true` to omit null scores while keeping zeros. Match the real and simulated series by date. Their lengths can differ, and `range.points` counts every calendar day in the range.
 
+Use `index=intent_resolution_rate` for the daily share of resolved intents, calculated as `resolved / (resolved + outliers)` separately for real and simulated traffic. Each episode counts on the day of its latest assessment. This rate is independent of LENE.
+
 Episode evaluation status is available through `crudEpisodeEvals`. Starting an evaluation uses `crudEpisodeEvalsStart`, which also requires the Studio server’s `X-Episode-Eval-Key` header; its registry auth value is `apiKey+episodeEvalKey`. Credential creation and rotation use the signed Studio session cookie string in the `Authorization` header, exposed as `sessionCookie`.
 
 The journey catalog uses `name` for the stable ID and `title` for the display label. A persona has a null parent and carries the tone of voice. A child points to its persona, describes the user need, and inherits the tone. The childless `uj0` fallback uses the description `placeholder`. Upsert requires complete records and preserves records omitted from the batch. In a patch, an omitted field preserves its value and explicit `null` clears a nullable field. Plugin adapters must normalize legacy `toneofvoice` and `projectid` inputs before syncing; this package declares the aliases but does not implement the adapter.

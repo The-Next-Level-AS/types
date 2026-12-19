@@ -411,7 +411,7 @@ export type CrudEntryCategoriesResult = {
 };
 export type EvalIndex = "dialogue" | "alignment" | "personalization" | "operational" | "lene";
 export type EvalMetric = "dialogue_conformity" | "dialogue_efficiency" | "dialogue_fluency" | "dialogue_grounding" | "dialogue_latency" | "dialogue_limitation" | "dialogue_lucidity" | "dialogue_resilience" | "dialogue_sufficiency" | "matrix_precision" | "personalization_composition" | "personalization_conformity" | "personalization_consistency" | "personalization_efficiency" | "personalization_evidence_coverage" | "personalization_fluency" | "personalization_grounding" | "personalization_latency" | "personalization_limitation" | "personalization_lucidity" | "personalization_schema" | "personalization_urls" | "retrieval_accuracy" | "retrieval_relevance" | "suggestions_fluency" | "suggestions_grounding" | "suggestions_precision" | "user_journey_precision";
-export type EvalSelection = EvalIndex | EvalMetric;
+export type EvalSelection = EvalIndex | EvalMetric | "intent_resolution_rate";
 export type EvalsRequest = ScopedProjectRequest & {
     index: EvalSelection;
     startDate: string;

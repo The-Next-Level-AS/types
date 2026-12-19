@@ -448,7 +448,7 @@ export type EvalMetric =
     | "suggestions_precision"
     | "user_journey_precision";
 
-export type EvalSelection = EvalIndex | EvalMetric;
+export type EvalSelection = EvalIndex | EvalMetric | "intent_resolution_rate";
 
 export type EvalsRequest = ScopedProjectRequest & {
     index: EvalSelection;
