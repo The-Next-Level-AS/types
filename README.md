@@ -51,7 +51,7 @@ Core defines endpoint behavior. The package describes that behavior for TypeScri
 
 For evaluation charts, `crudEvals` accepts an aggregate index or an individual metric in `index`. Supply `organizationId` or `projectId` and both `startDate` and `endDate`. Set `sparse` to `true` to omit null scores while keeping zeros. Match the real and simulated series by date. Their lengths can differ, and `range.points` counts every calendar day in the range.
 
-Use `index=intent_resolution_rate` for the daily share of resolved intents, calculated as `resolved / (resolved + outliers)` separately for real and simulated traffic. Each episode counts on the day of its latest assessment. This rate is independent of LENE.
+Use `index=intent_resolution_rate` for the daily share of resolved intents, calculated as `resolved / (resolved + outliers)` separately for real and simulated traffic. Each episode counts on the day of its latest assessment. For each day and source, `index=lene` returns the average of Dialogue, Alignment, Personalization and Operational multiplied by that rate (0–1). LENE is null without assessments or quality samples.
 
 Episode evaluation status is available through `crudEpisodeEvals`. Starting an evaluation uses `crudEpisodeEvalsStart`, which also requires the Studio server’s `X-Episode-Eval-Key` header; its registry auth value is `apiKey+episodeEvalKey`. Credential creation and rotation use the signed Studio session cookie string in the `Authorization` header, exposed as `sessionCookie`.
 
